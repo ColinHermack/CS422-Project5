@@ -8,6 +8,7 @@ Run `python allgather.py` for the correctness self-check.
 import functools
 import os
 import socket
+import sys
 
 import torch
 import torch.distributed as dist
@@ -97,6 +98,9 @@ ALGOS = {
 }
 
 
+LOOPBACK = "lo0" if sys.platform == "darwin" else "lo"
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -117,7 +121,7 @@ def _check_worker(rank, p, port, algos, sizes):
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("GLOO_SOCKET_IFNAME", "lo0")
+    os.environ.setdefault("GLOO_SOCKET_IFNAME", LOOPBACK)
     sizes = [1, 7, 1024, 1 << 20]
     cases = [(p, list(ALGOS)) for p in (2, 4, 8, 16)] + [(p, ["ring"]) for p in (3, 5, 6)]
     for p, algos in cases:

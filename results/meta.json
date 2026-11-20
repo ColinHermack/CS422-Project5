@@ -1,0 +1,27 @@
+{
+  "host": "Colins-MacBook-Pro-3.local",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "processor": "arm",
+  "cores": 10,
+  "mem_gb": 16.0,
+  "torch": "2.15.0",
+  "max_ranks": 8,
+  "size_ranks": 8,
+  "fixed_size": 1048576,
+  "size_cap": {
+    "2": 67108864,
+    "3": 67108864,
+    "4": 67108864,
+    "5": 67108864,
+    "6": 67108864,
+    "7": 67108864,
+    "8": 67108864
+  },
+  "timing": {
+    "warmup": 2,
+    "min_iters": 3,
+    "max_iters": 20,
+    "budget_s": 1.0
+  },
+  "quick": false
+}
