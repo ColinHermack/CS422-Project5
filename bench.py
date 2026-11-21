@@ -115,11 +115,12 @@ def plan_jobs(args, mem):
         for collective, algos in COLLECTIVES.items():
             for algo in algos:
                 jobs[sp].append(("size", collective, algo, nbytes))
-    ranks = {"allgather": pow2_range(2, args.max_ranks), "broadcast": list(range(2, args.max_ranks + 1))}
     for collective, algos in COLLECTIVES.items():
-        for p in ranks[collective]:
+        for p in range(2, args.max_ranks + 1):
             nbytes = min(args.fixed_size, size_cap(p, mem, args.max_size))
             for algo in algos:
+                if p & (p - 1) and algo in ("recursive_doubling", "swing"):
+                    continue  # power-of-two p only; ring and the trees run at every p
                 jobs[p].append(("ranks", collective, algo, nbytes))
     return jobs
 
