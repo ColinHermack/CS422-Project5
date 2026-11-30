@@ -56,7 +56,8 @@ def allgather_recursive_doubling(chunk):
 
 
 def swing_peer(r, s, p):
-    rho = (1 - (-2) ** (s + 1)) // 3  # 1, -1, 3, -5, 11, ...
+    k = p.bit_length() - 2 - s  # AllGather visits peers farthest first (reverse of reduce-scatter)
+    rho = (1 - (-2) ** (k + 1)) // 3  # k = 0, 1, 2, ...: 1, -1, 3, -5, 11, ...
     return (r + rho) % p if r % 2 == 0 else (r - rho) % p
 
 
