@@ -87,8 +87,10 @@ Running each file directly compares every rank's output with the expected
 tensor, for chunk or message lengths of 1, 7, 1024, and $2^{20}$ 64-bit
 integers. All checks pass.
 
-- AllGather: all three algorithms at $p = 2, 4, 8, 16$, and ring also at
-  $p = 3, 5, 6$. Code: [lines 111-130](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/allgather.py#L111-L130).
+- AllGather: all three algorithms at $p = 2, 4, 8$, and ring also at
+  $p = 3, 5, 6, 7$. We left out $p = 16$: with 16 processes on one laptop,
+  gloo's macOS transport sometimes aborts with an internal "Unexpected opcode"
+  error before any output can be compared. Every run up to $p = 8$ passes. Code: [lines 111-130](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/allgather.py#L111-L130).
 - Broadcast: both trees at $p = 2, \ldots, 8$ and $16$, with root 0 and root
   $p-1$. Code: [lines 54-74](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/broadcast.py#L54-L74).
 
