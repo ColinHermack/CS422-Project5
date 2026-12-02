@@ -124,7 +124,7 @@ def _check_worker(rank, p, port, algos, sizes):
 if __name__ == "__main__":
     os.environ.setdefault("GLOO_SOCKET_IFNAME", LOOPBACK)
     sizes = [1, 7, 1024, 1 << 20]
-    cases = [(p, list(ALGOS)) for p in (2, 4, 8, 16)] + [(p, ["ring"]) for p in (3, 5, 6)]
+    cases = [(p, list(ALGOS)) for p in (2, 4, 8)] + [(p, ["ring"]) for p in (3, 5, 6, 7)]
     for p, algos in cases:
         mp.spawn(_check_worker, args=(p, free_port(), algos, sizes), nprocs=p)
         print(f"PASS p={p:2d} {', '.join(algos)}")

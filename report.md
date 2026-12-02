@@ -38,19 +38,19 @@ algorithm. Let $p$ be the number of ranks and $n$ the size of one rank's chunk.
 ### 1.1 AllGather
 
 Every step is a simultaneous send and receive, posted together and then waited
-on: [`exchange`, lines 18-21](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/allgather.py#L18-L21). Each algorithm
+on: [`exchange`, lines 18-21](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/allgather.py#L18-L21). Each algorithm
 gives every rank the $pn$ gathered elements, so each rank receives $(p-1)n$ in
 total. The algorithms differ in the number of steps and in who talks to whom.
 
 - **Ring** takes $p-1$ steps. At step $s$, rank $r$ sends block $(r-s) \bmod p$
   to its right neighbor and receives block $(r-s-1) \bmod p$ from its left
   neighbor. It works for any $p$.
-  Code: [`allgather_ring`, lines 36-42](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/allgather.py#L36-L42).
+  Code: [`allgather_ring`, lines 36-42](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/allgather.py#L36-L42).
 - **Recursive doubling** takes $\log_2 p$ steps. At step $s$, rank $r$
   exchanges everything it holds ($2^s$ blocks) with rank $r \oplus 2^s$. It
   needs $p$ to be a power of two. The held blocks are always contiguous, so
   nothing is copied before sending.
-  Code: [`allgather_recursive_doubling`, lines 45-55](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/allgather.py#L45-L55).
+  Code: [`allgather_recursive_doubling`, lines 45-55](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/allgather.py#L45-L55).
 - **Swing** takes $\log_2 p$ steps, also with $2^s$ blocks sent at step $s$ and
   $p$ a power of two. With $\rho(k) = \frac{1-(-2)^{k+1}}{3}$
   ($1, -1, 3, -5, \ldots$), the peer of rank $r$ is $r + \rho(k) \bmod p$ if
@@ -60,26 +60,26 @@ total. The algorithms differ in the number of steps and in who talks to whom.
   last, and the largest transfers travel the shortest distance. For $p = 8$ the
   ring distances are 3, 1, 1. The held blocks are not contiguous, so they are
   packed into one buffer before sending and unpacked after receiving.
-  Code: [`swing_peer`, lines 58-61](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/allgather.py#L58-L61);
-  [`swing_schedule`, lines 64-78](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/allgather.py#L64-L78), which computes the
+  Code: [`swing_peer`, lines 58-61](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/allgather.py#L58-L61);
+  [`swing_schedule`, lines 64-78](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/allgather.py#L64-L78), which computes the
   blocks each rank holds and asserts that no block is received twice and that
   every rank finishes with all blocks;
-  [`allgather_swing`, lines 81-92](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/allgather.py#L81-L92).
+  [`allgather_swing`, lines 81-92](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/allgather.py#L81-L92).
 
 ### 1.2 Broadcast
 
 Both algorithms are store-and-forward trees that differ only in the parent and
 children of each rank. A rank receives the whole message from its parent, then
 sends it to its children one at a time, with no pipelining or segmentation:
-[`_tree_bcast`, lines 17-24](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/broadcast.py#L17-L24). Ranks are renumbered so
+[`_tree_bcast`, lines 17-24](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/broadcast.py#L17-L24). Ranks are renumbered so
 that the root is 0, and any $p$ and any root work.
 
 - **Binary tree**: rank $v$ has parent $\lfloor (v-1)/2 \rfloor$ and children
   $2v+1$ and $2v+2$.
-  Code: [`broadcast_binary_tree`, lines 27-32](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/broadcast.py#L27-L32).
+  Code: [`broadcast_binary_tree`, lines 27-32](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/broadcast.py#L27-L32).
 - **Binomial tree**: the parent of $v$ is $v$ with its lowest set bit cleared.
   Its children are $v$ plus each smaller power of two, largest subtree first.
-  Code: [`broadcast_binomial_tree`, lines 35-45](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/broadcast.py#L35-L45).
+  Code: [`broadcast_binomial_tree`, lines 35-45](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/broadcast.py#L35-L45).
 
 ### 1.3 Correctness tests
 
@@ -87,10 +87,12 @@ Running each file directly compares every rank's output with the expected
 tensor, for chunk or message lengths of 1, 7, 1024, and $2^{20}$ 64-bit
 integers. All checks pass.
 
-- AllGather: all three algorithms at $p = 2, 4, 8, 16$, and ring also at
-  $p = 3, 5, 6$. Code: [lines 111-130](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/allgather.py#L111-L130).
+- AllGather: all three algorithms at $p = 2, 4, 8$, and ring also at
+  $p = 3, 5, 6, 7$. We left out $p = 16$: with 16 processes on one laptop,
+  gloo's macOS transport sometimes aborts with an internal "Unexpected opcode"
+  error before any output can be compared. Every run up to $p = 8$ passes. Code: [lines 111-130](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/allgather.py#L111-L130).
 - Broadcast: both trees at $p = 2, \ldots, 8$ and $16$, with root 0 and root
-  $p-1$. Code: [lines 54-74](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/broadcast.py#L54-L74).
+  $p-1$. Code: [lines 54-74](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/broadcast.py#L54-L74).
 
 ## 2. Experimental Method
 
@@ -110,10 +112,10 @@ rank is limited to one PyTorch intra-op thread.
   show the median, with a band from minimum to maximum. The barrier and the
   maximum use gloo collectives, but only outside the timed region.
 
-Code: [`time_point`, lines 71-84](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/bench.py#L71-L84) (timing),
-[`worker`, lines 87-107](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/bench.py#L87-L107) (per-rank loop), and
-[`plan_jobs`, lines 110-125](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/bench.py#L110-L125) (both sweeps).
-Data: [`results/results.csv`](https://github.com/ColinHermack/CS422-Project5/blob/f1e620a3356f9408a3107254a522d85fe82dc1f3/results/results.csv).
+Code: [`time_point`, lines 71-84](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/bench.py#L71-L84) (timing),
+[`worker`, lines 87-107](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/bench.py#L87-L107) (per-rank loop), and
+[`plan_jobs`, lines 110-125](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/bench.py#L110-L125) (both sweeps).
+Data: [`results/results.csv`](https://github.com/ColinHermack/CS422-Project5/blob/b62a62caf1bcc8920585bac2012a777e810547d3/results/results.csv).
 
 ## 3. AllGather Results
 
